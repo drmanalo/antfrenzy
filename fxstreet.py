@@ -144,6 +144,11 @@ def browse(period: str = "week", timeout_s: float = 30) -> list[dict]:
             pg.on("response", on_response)
             # A promo dialog pops up at a random moment; dismiss it whenever it blocks a click.
             pg.add_locator_handler(pg.get_by_role("button", name="Continue to FXStreet"), lambda b: b.click())
+            # Full-page ad interstitial (Radix dialog titled "Advertisement"); Escape closes it.
+            pg.add_locator_handler(pg.get_by_role("dialog").filter(has_text="Advertisement"),
+                                   lambda d: pg.keyboard.press("Escape"))
+            # Cookie-consent (CMP) dialog overlays the page on load and swallows clicks.
+            pg.add_locator_handler(pg.get_by_role("button", name="Consent", exact=True), lambda b: b.click())
             pg.goto(PAGE, wait_until="domcontentloaded", timeout=timeout_s * 1000)
             if not wait_for(1, timeout_s):
                 sys.exit("FXStreet page loaded but no calendar data arrived (page changed or blocked?)")
